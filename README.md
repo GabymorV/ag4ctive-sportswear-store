@@ -62,4 +62,6 @@ Built by **Anny** · [GitHub](https://github.com/GabymorV)
 
 ## License
 
-[MIT](LICENSE)
+The source code is licensed under the [MIT License](LICENSE).
+
+The AG.4CTIVE name, logo, product photos and brand assets are not covered by this license. They are the property of the AG.4CTIVE brand and may not be used without permission.
