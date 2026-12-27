@@ -62,4 +62,6 @@ Desarrollado por **Anny** · [GitHub](https://github.com/GabymorV)
 
 ## Licencia
 
-[MIT](LICENSE)
+El código fuente está bajo la [Licencia MIT](LICENSE).
+
+El nombre AG.4CTIVE, el logo, las fotos de los productos y demás elementos de la marca no están incluidos en esta licencia. Son propiedad de la marca AG.4CTIVE y no pueden usarse sin permiso.
