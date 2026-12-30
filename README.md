@@ -26,9 +26,50 @@ It is also a full stack portfolio project, built step by step with an agile work
 - [ ] Product catalog with category filters, colors, sizes and availability
 - [ ] Recommendation assistant (rule-based first, AI agent later)
 - [ ] Order through WhatsApp with a pre-filled message
-- [ ] Catalog synced from the business spreadsheet
-- [ ] Private admin dashboard: monthly sales, best sellers, low stock
+- [ ] Back-office for the owner (login + roles): products, stock entries, sales with layaways, payments and cancellations, inventory, kits, pricing, settings and a dashboard
+- [ ] PostgreSQL as the single source of truth, with a one-time migration from the business spreadsheet
+- [ ] Security by design: OWASP Top 10 checks, hashed passwords, HttpOnly sessions, validation, audit log
 - [ ] AI agent with tools: product search, stock check, order message
+
+## Architecture
+
+```mermaid
+flowchart TB
+    shopper(["Shopper"])
+    owner(["Store owner (admin)"])
+
+    subgraph frontend["Frontend apps"]
+        store["Storefront · store/<br/>catalog, filters, assistant"]
+        admin["Back-office · admin/<br/>login, dashboard, modules"]
+    end
+
+    subgraph platform["Backend · backend/ (FastAPI)"]
+        api["API routes<br/>validation with Pydantic"]
+        auth["Auth and roles<br/>admin, seller (future)"]
+        services["Services<br/>business rules, transactions"]
+        repos["Repositories<br/>SQLAlchemy"]
+    end
+
+    db[("PostgreSQL<br/>single source of truth")]
+    wa["WhatsApp"]
+    sheet["Business spreadsheet<br/>(legacy)"]
+
+    shopper -->|browses catalog| store
+    store -->|sends prefilled order| wa
+    store -->|reads public data only| api
+    owner -->|logs in| admin
+    admin -->|creates and updates records| api
+    api --> auth
+    api --> services
+    services --> repos
+    repos --> db
+    sheet -.->|one-time migration| db
+```
+
+- **Storefront** only reads public data (products, colors, sizes, stock available). Costs and margins never leave the back-office.
+- **Back-office** replaces the spreadsheet module by module: Dashboard, Products, Stock entries, Sales, Inventory, Kits, Pricing and Settings.
+- **Layers:** routes → services → repositories → database. Business rules live in services, so every change is validated and saved in a single transaction.
+- **Monorepo:** `store/`, `admin/` and `backend/` live in this repository.
 
 ## Tech stack
 
@@ -47,8 +88,8 @@ It is also a full stack portfolio project, built step by step with an agile work
 | Version | Scope | Target |
 | --- | --- | --- |
 | v1.0 | Store published: catalog, assistant, WhatsApp orders | Jan 2027 |
-| v2.0 | Full stack: FastAPI backend, PostgreSQL, tests, spreadsheet sync | Feb 2027 |
-| v3.0 | Admin dashboard and AI agent | Apr 2027 |
+| v2.0 | Full stack: FastAPI backend, PostgreSQL, tests, recommendation assistant | Feb 2027 |
+| v3.0 | Back-office replacing the spreadsheet, data migration, security audit and AI agent | May 2027 |
 
 Work is planned in weekly sprints on the project board.
 
